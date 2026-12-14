@@ -182,7 +182,7 @@ def test_rejects_impossible_model_limit(tokenizer):
         text="word " * 10,
     )
 
-    
+
 
     with pytest.raises(ValueError):
         chunk_documents(
@@ -232,3 +232,141 @@ def test_does_not_split_words_at_subword_boundaries():
         "beta",
         "gamma delta",
     ]
+
+def test_prefers_paragraph_boundaries(tokenizer):
+    document = Document(
+        source="guide.rst",
+        text=(
+            "First paragraph contains useful information.\n\n"
+            "Second paragraph contains additional information.\n\n"
+            "Third paragraph explains another concept."
+        ),
+    )
+
+    chunks = chunk_documents(
+        [document],
+        tokenizer,
+        chunk_size=7,
+        overlap=0,
+    )
+
+    for chunk in chunks:
+        assert "\n\n" not in chunk.text or chunk.token_count <= 7
+
+
+def test_preserves_heading_with_following_content(tokenizer):
+    document = Document(
+        source="guide.rst",
+        text=(
+            "Classification\n"
+            "==============\n\n"
+            "A classifier predicts class labels."
+        ),
+    )
+
+    chunks = chunk_documents(
+        [document],
+        tokenizer,
+        chunk_size=100,
+        overlap=0,
+    )
+
+    assert len(chunks) == 1
+    assert "Classification" in chunks[0].text
+    assert "A classifier predicts class labels." in chunks[0].text
+def test_keeps_multiline_bullet_together(tokenizer):
+    first_bullet = (
+        "- Decision trees can be unstable because small variations in\n"
+        "  the data might result in a completely different tree being generated."
+    )
+
+    second_bullet = (
+        "- Another limitation explains why decision trees may not "
+        "generalize well to unseen data."
+    )
+
+    document = Document(
+        source="guide.rst",
+        text=(
+            "Introduction contains some general information.\n\n"
+            f"{first_bullet}\n\n"
+            f"{second_bullet}"
+        ),
+    )
+
+    chunks = chunk_documents(
+        [document],
+        tokenizer,
+        chunk_size=22,
+        overlap=0,
+    )
+
+    matching_chunks = [
+        chunk for chunk in chunks
+        if "Decision trees can be unstable" in chunk.text
+    ]
+
+    assert len(matching_chunks) == 1
+    assert " ".join(first_bullet.split()) in " ".join(
+    matching_chunks[0].text.split()
+)
+def test_keeps_paragraph_together_when_it_fits(tokenizer):
+    paragraph = (
+        "Decision trees recursively split the data "
+        "using feature values to make predictions."
+    )
+
+    document = Document(
+        source="guide.rst",
+        text=(
+            "Introduction contains general information.\n\n"
+            f"{paragraph}\n\n"
+            "Another paragraph explains a different concept."
+        ),
+    )
+
+    chunks = chunk_documents(
+        [document],
+        tokenizer,
+        chunk_size=22,
+        overlap=0,
+    )
+
+    matching_chunks = [
+        chunk for chunk in chunks
+        if "Decision trees recursively" in chunk.text
+    ]
+
+    assert len(matching_chunks) == 1
+    assert paragraph in matching_chunks[0].text
+def test_heading_stays_with_its_content_when_chunking(tokenizer):
+    heading = "Classification"
+    content = (
+        "A decision tree classifier predicts class labels "
+        "by recursively splitting training data."
+    )
+
+    document = Document(
+        source="guide.rst",
+        text=(
+            "Previous section contains some general information.\n\n"
+            f"{heading}\n"
+            "==============\n\n"
+            f"{content}"
+        ),
+    )
+
+    chunks = chunk_documents(
+        [document],
+        tokenizer,
+        chunk_size=14,
+        overlap=0,
+    )
+
+    matching_chunks = [
+        chunk for chunk in chunks
+        if "A decision tree classifier" in chunk.text
+    ]
+
+    assert len(matching_chunks) == 1
+    assert heading in matching_chunks[0].text

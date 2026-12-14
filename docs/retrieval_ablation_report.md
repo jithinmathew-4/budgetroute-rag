@@ -6,7 +6,7 @@ This report evaluates different retrieval strategies in BudgetRoute-RAG, a cost-
 
 The objective is to determine whether additional retrieval techniques improve the relevance and ranking of retrieved documentation chunks compared with the original BGE semantic retrieval baseline.
 
-All experiments use the same evaluation questions and relevance labels unless otherwise stated.
+The original ablation experiments used the earlier relevance labels. The final baseline was reevaluated after a manual relevance-label audit. Historical experiment results are identified separately where applicable.
 
 ## 2. Evaluation Setup
 
@@ -32,15 +32,30 @@ All experiments use the same evaluation questions and relevance labels unless ot
 
 The original retrieval system uses BGE embeddings and cosine similarity to rank documentation chunks.
 
-| Metric | Baseline |
+| Metric | Corrected baseline |
 |---|---:|
-| Precision@5 | 0.2100 |
-| Recall@5 | 0.7083 |
+| Precision@5 | 0.2000 |
+| Recall@5 | 0.7167 |
 | MRR | 0.6392 |
 
-This is the reference point for the experiments below.
+These results use the corrected relevance labels following a manual
+audit of the evaluation dataset.
+
+The corrected labels removed two questionable relevance assignments:
+- Q10: removed `modules/cross_validation.rst`, chunk 21.
+- Q17: removed `modules/clustering.rst`, chunk 4.
+
+The other relevance labels were retained.
+
+**Evaluation comparability:** The experiments in Sections 4 and 5
+were originally evaluated using the earlier relevance labels. Their
+reported results are retained as historical experiment results.
+They have not all been rerun using the corrected labels, so their
+metrics should not be compared directly with the corrected baseline.
 
 ## 4. Experiments
+
+**Historical results:** The metrics in this section were obtained before the relevance-label corrections described in Section 3. They are retained to document the experiments, not as direct comparisons against the corrected baseline.
 
 ### 4.1 Maximum Marginal Relevance (MMR)
 
@@ -166,6 +181,8 @@ Even with explicit instructions, the LLM sometimes introduced adjacent concepts 
 
 ## 5. Comparison of Query Expansion Experiments
 
+**Historical results:** This comparison also uses the earlier evaluation labels.
+
 | Approach | Precision@5 | Recall@5 | MRR |
 |---|---:|---:|---:|
 | Original BGE | 0.2100 | 0.7083 | 0.6392 |
@@ -214,7 +231,7 @@ Experimental implementations are retained separately for comparison rather than 
 
 Potential next steps:
 
-- Review and improve the relevance labels in the evaluation dataset.
+- Rerun all retrieval ablation experiments using the corrected relevance labels.
 - Investigate difficult queries such as the decision tree regressor question.
 - Evaluate different embedding models using the same dataset and metrics.
 - Investigate hierarchical retrieval using document and section metadata.
@@ -227,4 +244,4 @@ BudgetRoute-RAG uses an experimental, measurement-driven approach to retrieval e
 
 Rather than assuming that more complex retrieval techniques are always better, the project compares them against a consistent baseline and retains only approaches supported by evaluation results.
 
-The current evidence supports keeping BGE semantic retrieval as the default while continuing to investigate contextual and metadata-aware retrieval improvements.
+The corrected evaluation supports keeping BGE semantic retrieval as the current default. Earlier experiments provide useful historical observations, but a complete comparison requires rerunning them with the corrected relevance labels.

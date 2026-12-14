@@ -23,3 +23,15 @@ models/
 
 # Mac
 .DS_Store
+
+# Generated chunk data
+data/chunks/
+
+# Generated experiment outputs
+data/evaluation/*expanded_queries.json
+data/evaluation/*rewritten_queries.json
+results/evaluation/answer_results.json
+
+# Temporary source backups
+src/budgetroute_rag/*backup*.py
+src/budgetroute_rag/chunking_before_sections.py

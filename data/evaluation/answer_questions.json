@@ -1,0 +1,82 @@
+[
+    {
+        "question": "How does a decision tree classifier work?",
+        "reference_answer": "A decision tree classifier recursively splits training data based on feature values. Each split aims to improve class separation using criteria such as Gini impurity or entropy. Leaf nodes provide the predicted class."
+    },
+    {
+        "question": "How does a decision tree regressor make predictions?",
+        "reference_answer": "A decision tree regressor splits the training data into regions based on feature values. For a new sample, it follows the decision rules to a leaf node and predicts a numerical value, typically the average target value of the training samples in that leaf when using squared-error loss."
+    },
+    {
+        "question": "What are decision trees used for?",
+        "reference_answer": "Decision trees are supervised machine-learning models used for both classification and regression. They learn decision rules from features to predict class labels or numerical values. They can also provide an interpretable representation of how predictions are made."
+    },
+    {
+        "question": "What are ensemble methods in machine learning?",
+        "reference_answer": "Ensemble methods combine predictions from multiple machine-learning models to produce a stronger overall prediction. They can improve accuracy, stability, and generalization compared with individual models. Examples include bagging, random forests, and boosting."
+    },
+    {
+        "question": "What is gradient boosting?",
+        "reference_answer": "Gradient boosting is an ensemble technique that builds models sequentially. Each new model attempts to correct errors made by the existing ensemble by fitting the remaining prediction errors or gradients of the loss function. The final prediction combines the contributions of the models."
+    },
+    {
+        "question": "What are the advantages of histogram-based gradient boosting?",
+        "reference_answer": "Histogram-based gradient boosting groups continuous feature values into discrete bins before building trees. This can reduce memory usage and speed up training, particularly on large datasets. It also supports missing values natively in scikit-learn's histogram-based gradient boosting estimators."
+    },
+    {
+        "question": "What are evaluation metrics used for?",
+        "reference_answer": "Evaluation metrics measure how well a machine-learning model performs on a particular task. Classification metrics include accuracy, precision, recall, and F1-score, while regression metrics include mean squared error and R-squared. The appropriate metric depends on the problem and its objectives."
+    },
+    {
+        "question": "What is the difference between prediction and decision-making?",
+        "reference_answer": "Prediction estimates an unknown outcome using a model, such as the probability that a customer will leave. Decision-making uses predictions together with goals, constraints, costs, and risks to choose an action. A prediction informs a decision but does not determine the best action by itself."
+    },
+    {
+        "question": "Why should we not train and evaluate a model on the same data?",
+        "reference_answer": "Evaluating a model on the same data used for training can produce overly optimistic performance estimates because the model has already learned from those examples. It does not reliably show how the model will perform on unseen data. Separate evaluation data helps measure generalization and identify overfitting."
+    },
+    {
+        "question": "How does train-test splitting work?",
+        "reference_answer": "Train-test splitting divides a dataset into separate training and testing subsets. The model learns patterns from the training subset, while the test subset is held back to evaluate performance on unseen examples. The test data should not be used to fit the model."
+    },
+    {
+        "question": "How does k-fold cross-validation evaluate a model?",
+        "reference_answer": "K-fold cross-validation divides the dataset into k approximately equal folds. The model is trained k times, using a different fold for validation each time and the remaining folds for training. The evaluation scores are then combined, commonly by calculating their mean, to estimate model performance."
+    },
+    {
+        "question": "Why is data preprocessing important?",
+        "reference_answer": "Data preprocessing prepares raw data for machine learning by handling issues such as missing values, inconsistent formats, categorical variables, and different feature scales. Appropriate preprocessing can improve model performance and reliability. Preprocessing steps should be learned from training data to avoid data leakage."
+    },
+    {
+        "question": "What does standardization do to numerical features?",
+        "reference_answer": "Standardization transforms numerical features by subtracting the training-set mean and dividing by the training-set standard deviation. This gives the transformed feature a mean of approximately zero and a standard deviation of approximately one on the data used to fit the scaler. It is useful for algorithms sensitive to feature scales."
+    },
+    {
+        "question": "What is a machine-learning pipeline?",
+        "reference_answer": "A machine-learning pipeline chains data-processing steps and a final estimator into one workflow. It applies transformations in sequence before fitting or making predictions. Pipelines help keep preprocessing consistent and reduce data leakage during cross-validation."
+    },
+    {
+        "question": "How can a pipeline combine feature scaling and classification?",
+        "reference_answer": "A pipeline can place a feature-scaling transformer, such as StandardScaler, before a classification algorithm, such as LogisticRegression. During training, the scaler learns its parameters from the training data and transforms the features before the classifier is fitted. During prediction, the same fitted scaling transformation is applied before classification."
+    },
+    {
+        "question": "What is clustering in unsupervised learning?",
+        "reference_answer": "Clustering is an unsupervised-learning technique that groups data points based on similarities in their features. It does not require predefined class labels. It is commonly used to discover structure or patterns in data, such as groups of similar customers."
+    },
+    {
+        "question": "How do clustering algorithms differ in their use cases?",
+        "reference_answer": "Clustering algorithms differ in how they define groups and handle cluster shapes, density, noise, and the number of clusters. K-Means works well for relatively compact, roughly spherical clusters when the number of clusters is specified. DBSCAN can identify dense regions and noise, while hierarchical clustering builds a hierarchy of groups."
+    },
+    {
+        "question": "What is inertia in K-Means clustering?",
+        "reference_answer": "Inertia in K-Means is the sum of squared distances between each data point and its assigned cluster centroid. It measures how compact the clusters are, with lower values indicating smaller within-cluster distances. Inertia generally decreases as the number of clusters increases, so it should not be used alone to select the best number of clusters."
+    },
+    {
+        "question": "What is Principal Component Analysis (PCA)?",
+        "reference_answer": "Principal Component Analysis is an unsupervised dimensionality-reduction technique. It transforms features into new orthogonal variables called principal components, ordered by the amount of variance they explain. PCA can reduce the number of dimensions while retaining as much of the data's variation as possible."
+    },
+    {
+        "question": "How do linear models generate predictions?",
+        "reference_answer": "Linear models generate predictions using a weighted combination of input features and an intercept. Each feature is multiplied by a learned coefficient, and the results are added together. For regression, this value is the predicted numerical output; for classification, a model may apply an additional function to produce a class score or probability."
+    }
+]

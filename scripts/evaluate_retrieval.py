@@ -10,6 +10,10 @@ from budgetroute_rag.embeddings import embed_query
 from budgetroute_rag.retrieval import search_chunks
 from budgetroute_rag.mmr import search_chunks_mmr
 from budgetroute_rag.reranking import rerank_chunks
+from budgetroute_rag.hybrid_retrieval import (
+    search_bm25,
+    reciprocal_rank_fusion,
+)
 
 
 MODEL_NAME = "BAAI/bge-small-en-v1.5"
@@ -21,6 +25,8 @@ EMBEDDINGS_PATH = Path("data/index/embeddings.npy")
 
 TOP_K = 5
 CANDIDATE_K = 20
+HYBRID_CANDIDATE_K = 50
+HYBRID_KEYWORD_WEIGHT = 0.5
 
 
 def load_chunks():
@@ -76,9 +82,16 @@ def main():
     print("\nLoading cross-encoder reranker...")
     reranker_model = CrossEncoder(RERANKER_NAME)
 
+    method_names = (
+        "Baseline",
+        "MMR",
+        "Reranking",
+        "Hybrid",
+    )
+
     totals = {
         name: {"precision": 0.0, "recall": 0.0, "mrr": 0.0}
-        for name in ("Baseline", "MMR", "Reranking")
+        for name in method_names
     }
 
     print("\nEvaluating retrieval methods...")
@@ -103,7 +116,7 @@ def main():
             top_k=TOP_K,
         )
 
-        # Method 3: BGE retrieves candidates, cross-encoder reranks them
+        # Method 3: BGE candidates followed by cross-encoder reranking
         candidates = search_chunks(
             query_embedding,
             embeddings,
@@ -118,10 +131,32 @@ def main():
             top_k=TOP_K,
         )
 
+        # Method 4: Weighted hybrid retrieval
+        semantic_candidates = search_chunks(
+            query_embedding,
+            embeddings,
+            chunks,
+            top_k=HYBRID_CANDIDATE_K,
+        )
+
+        keyword_candidates = search_bm25(
+            query,
+            chunks,
+            top_k=HYBRID_CANDIDATE_K,
+        )
+
+        hybrid_results = reciprocal_rank_fusion(
+            semantic_candidates,
+            keyword_candidates,
+            top_k=TOP_K,
+            keyword_weight=HYBRID_KEYWORD_WEIGHT,
+        )
+
         methods = {
             "Baseline": baseline_results,
             "MMR": mmr_results,
             "Reranking": reranked_results,
+            "Hybrid": hybrid_results,
         }
 
         question_scores = {}
@@ -148,12 +183,15 @@ def main():
             f"MRR={question_scores['MMR'][2]:.2f} | "
             f"Reranking P={question_scores['Reranking'][0]:.2f} "
             f"R={question_scores['Reranking'][1]:.2f} "
-            f"MRR={question_scores['Reranking'][2]:.2f}"
+            f"MRR={question_scores['Reranking'][2]:.2f} | "
+            f"Hybrid P={question_scores['Hybrid'][0]:.2f} "
+            f"R={question_scores['Hybrid'][1]:.2f} "
+            f"MRR={question_scores['Hybrid'][2]:.2f}"
         )
 
-    print("\n" + "=" * 65)
-    print("                  RETRIEVAL EVALUATION")
-    print("=" * 65)
+    print("\n" + "=" * 75)
+    print("                     RETRIEVAL EVALUATION")
+    print("=" * 75)
 
     for name, scores in totals.items():
         count = len(questions)
